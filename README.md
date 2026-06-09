@@ -1,4 +1,6 @@
-# Gerenciador de Tarefas API
+#Guia de Uso:
+
+# Gerenciador de Tarefas API: Versão 1
 
 API RESTful desenvolvida em Spring Boot para o gerenciamento de tarefas pessoais, implementando as operações básicas de CRUD via métodos HTTP.
 
@@ -33,7 +35,7 @@ json
   "concluida": "Boolean (true)"
 }
 
-# Gerenciador de Tarefas API: Atualizado
+# Gerenciador de Tarefas API: Versão 2
 
 API RESTful aprimorada em Spring Boot utilizando Arquitetura em Camadas (Controller -> Service -> Repository), DTOs para proteção de dados, validações automatizadas com Jakarta Validation e tratamento padronizado de erros baseados na RFC 7807.
 
@@ -181,3 +183,140 @@ Modifique os campos para ficarem exatamente assim:
 * **User Name**: sa
 
 * **Password**: (Deixe em branco, apague o que estiver digitado)
+
+
+# Nova Atualização da API de Tarefas Versão 3
+
+Olá! Preparei está guia rápido para apresentar as novas melhorias da nova API de Gerenciamento de Tarefas Pessoais. Atualizei o sistema para torná-lo mais seguro, escalável e, acima de tudo, muito mais fácil de testar e integrar.
+
+Aqui está tudo o que você precisa saber para começar a usar a nova versão.
+
+####1 O Novo Endereço da API (Versionamento)
+
+Para garantir que futuras atualizações não quebrem os aplicativos que já utilizam a nossa API, adicionamos um identificador de versão (v1) diretamente na URL.
+
+A partir de agora, todas as suas requisições devem apontar para a nova rota base:
+
+Como era: `http://localhost:8081/api/tarefas`
+
+Como ficou: `http://localhost:8081/api/v1/tarefas`
+
+Resumo dos Endpoints Atualizados:
+
+| **Operação** | **Método HTTP** | **Nova URL v1** | **O que faz** |
+
+| **Listar**   | GET | /api/v1/tarefas | Retorna todas as tarefas.|
+
+| **Buscar**   | GET | /api/v1/tarefas/{id} | Busca uma tarefa específica por ID.|
+
+| **Criar**    | POST| /api/v1/tarefas | Cadastra uma nova tarefa.|
+
+| **Atualizar**| PUT | /api/v1/tarefas/{id} | Altera os dados de uma tarefa existente.| 
+
+| **Deletar**  | DELETE| /api/v1/tarefas/{id} | Remove uma tarefa do sistema.| 
+
+
+####2 Documentação Interativa (Diga adeus ao Postman!)
+
+Esqueceu quais campos enviar no JSON ou quer testar a API sem abrir ferramentas externas? Agora temos o Swagger UI integrado. Ele gera uma página web automática onde você pode visualizar todos os endpoints e testá-los direto pelo navegador.
+
+Como acessar:
+
+Certifique-se de que a aplicação está rodando localmente.
+
+Abra o seu navegador e acesse:
+
+`http://localhost:8081/swagger-ui/index.html`
+
+#####Como testar na tela do Swagger:
+
+Clique no endpoint desejado (ex: POST /api/v1/tarefas).
+
+Clique no botão "Try it out" (Testar) no canto direito.
+
+Altere o JSON de exemplo com os dados que quiser e clique em "Execute".
+
+O resultado da requisição e o código HTTP (201, 400, 404) vão aparecer logo abaixo!
+
+####3 Entendendo as Novas Mensagens de Erro
+
+Se você enviar algum dado incorreto ou tentar buscar uma tarefa que não existe, a API não vai mais "quebrar" em silêncio ou retornar códigos genéricos. Adotamos um padrão de mercado chamado Problem Details (RFC 7807).
+
+Agora, as respostas de erro vêm em um formato JSON padronizado e super explicativo:
+
+#####Exemplo 1: Se você esquecer o título da tarefa (Erro 400 - Validação)
+
+JSON
+
+{
+  "title": "Erro de Validação",
+  
+  "status": 400,
+  
+  "detail": "Campos inválidos ou ausentes no corpo da requisição.",
+  
+  "timestamp": "2026-06-08T22:16:05Z",
+  
+  "erros": {
+    "titulo": "O titulo da tarefa e obrigatorio."
+  }
+}
+
+#####Exemplo 2: Se você buscar um ID que não existe (Erro 404 - Não Encontrado)
+
+JSON
+
+{
+  "title": "Recurso Não Encontrado",
+  
+  "status": 404,
+  
+  "detail": "Tarefa com ID 999 não encontrada.",
+  
+  "timestamp": "2026-06-08T22:15:30Z"
+}
+
+Dica: Sempre verifique o campo "erros" ou "detail" na resposta para saber exatamente o que precisa ser corrigido na sua requisição!
+
+####4 Banco de Dados e Console Local
+
+Lembrando que o nosso banco de dados roda em memória (H2 Database) para facilitar o desenvolvimento. Se quiser dar uma espiada visual nas tabelas e registros de tarefas salvos, você pode acessar o painel do banco:
+
+URL do Console: `http://localhost:8081/h2-console`
+
+JDBC URL: jdbc:h2:mem:tarefasdb
+
+Usuário: sa / Senha: (em branco)
+
+####Estruturação de Projetos:
+
+O código encontra-se desacoplado em pacotes semânticos claros (controller, dto, service, model, repository, exception), garantindo manutenibilidade e isolamento de responsabilidades.
+
+####Versionamento de APIs:
+
+Foi adotada a estratégia de Versionamento por URL (Path-based versioning), alterando a rota base para /api/v1/tarefas.Essa estratégia é altamente recomendada por ser explícita, cacheável pelo navegador e de fácil leitura para desenvolvedores integradores.
+
+####Tratamento de Erros e Exceções:
+
+Centralizado através da anotação @RestControllerAdvice. Faz o uso do padrão da especificação RFC 7807 (Problem Details for HTTP APIs) nativo do Spring 3, entregando payloads legíveis para o cliente tanto em erros de validação do cliente (400) quanto em falhas internas (500).
+
+####Documentação de APIs:
+
+Integrada com a biblioteca Springdoc OpenAPI. Uma vez que a aplicação estiver rodando (mvn spring-boot:run), a documentação interativa e os exemplos de uso poderão ser acessados diretamente através do endereço:
+
+`http://localhost:8081/swagger-ui/index.html`
+
+###Evidências de Conformidade com as Instruções do Exercício
+
+A tabela abaixo correlaciona as exigências feitas no enunciado da atividade prática com as respectivas implementações entregues neste código-fonte:
+
+#####| Item Solicitado no Enunciado | Implementação Prática Entregue | Evidência no Código |
+
+
+| **1. Estruturação de Projetos** | Separação física e semântica de responsabilidades em 6 pacotes isolados. | Divisão em pacotes: `controller`, `dto`, `exception`, `model`, `repository`, `service`. |
+
+| **2. Versionamento de APIs** | Implementação de versionamento explícito via URL utilizando caminhos segmentados (`/v1/`). | Modificação da anotação `@RequestMapping("/api/v1/tarefas")` em `TarefaController.java`. |
+
+| **3. Tratamento de Erros** | Respostas padronizadas via RFC 7807 `ProblemDetail` com mensagens legíveis e sem exposição de stacktrace interno. | Adicionados handlers para `ResourceNotFoundException`, `MethodArgumentNotValidException` e um fallback global para `Exception.class`. |
+
+| **4. Documentação de APIs** | Integração total com Swagger-UI por meio da especificação OpenAPI 3. | Inclusão de metadados ricos em todos os métodos públicos expostos via anotações `@Operation` e `@ApiResponse`. |
